@@ -106,9 +106,9 @@
 #define STATIC_MODE   1
 
 //defaults values
-#define DEFAULT_HOSTNAME "marlinesp"
+#define DEFAULT_HOSTNAME "m3d-enabler"
 #ifndef WIFI_SSID
-#define DEFAULT_STA_SSID "M3D Enabler"
+#define DEFAULT_STA_SSID "--"
 #define DEFAULT_RADIO_MODE ESP_WIFI_AP
 #else
 #define DEFAULT_STA_SSID WIFI_SSID
