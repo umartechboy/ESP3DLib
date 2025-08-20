@@ -48,7 +48,7 @@ void ESP3DLibTaskfn( void * parameter )
     }
     vTaskDelete( NULL );
 }
-void ESP3DLibLoop(){    
+void ESP3DLIBLOOP(){    
     WiFiConfig::handle();
 }
 
