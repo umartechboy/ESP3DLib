@@ -310,6 +310,7 @@ bool WiFiConfig::StartSTA()
 
 bool WiFiConfig::StartAP()
 {
+    Esp3DCom::echo("WiFiConfig > StartAP()");
     String defV;
     Preferences prefs;
     //stop active services
@@ -321,9 +322,13 @@ bool WiFiConfig::StartAP()
     if((WiFi.getMode() == WIFI_AP) || (WiFi.getMode() == WIFI_AP_STA)) {
         WiFi.softAPdisconnect();
     }
+    Esp3DCom::echo("WiFiConfig > [1]");
     WiFi.enableSTA (false);
+    Esp3DCom::echo("WiFiConfig > [1.1]");
     WiFi.mode(WIFI_AP);
+    Esp3DCom::echo("WiFiConfig > [1.2]");
     WiFi.setSleep(false);
+    Esp3DCom::echo("WiFiConfig > [2]");
     //Get parameters for AP
     prefs.begin(NAMESPACE, true);
     //SSID
@@ -332,6 +337,7 @@ bool WiFiConfig::StartAP()
     if (SSID.length() == 0) {
         SSID = DEFAULT_AP_SSID;
     }
+    Esp3DCom::echo("WiFiConfig > [3]");
     //password
     defV = DEFAULT_AP_PWD;
     String password = prefs.getString(AP_PWD_ENTRY, defV);
@@ -340,6 +346,7 @@ bool WiFiConfig::StartAP()
     if (channel == 0) {
         channel = DEFAULT_AP_CHANNEL;
     }
+    Esp3DCom::echo("WiFiConfig > [4]");
     //IP
     defV = DEFAULT_AP_IP;
     int32_t IP = prefs.getInt(AP_IP_ENTRY, IP_int_from_string(defV));
@@ -350,6 +357,7 @@ bool WiFiConfig::StartAP()
     IPAddress ip(IP);
     IPAddress gw(0,0,0,0);
     IPAddress mask;
+    Esp3DCom::echo("WiFiConfig > [5]");
     mask.fromString(DEFAULT_AP_MK);
     //Start AP
     if(WiFi.softAP(SSID.c_str(), (password.length() > 0)?password.c_str():NULL, channel)) {
@@ -363,6 +371,7 @@ bool WiFiConfig::StartAP()
         Esp3DCom::echo("Starting AP failed");
         return false;
     }
+    Esp3DCom::echo("WiFiConfig > [6]");
 }
 
 /**
@@ -388,8 +397,10 @@ void WiFiConfig::StopWiFi()
  */
 void WiFiConfig::begin()
 {
+    Esp3DCom::echo("WiFiConfig.begin()");
     Preferences prefs;
     //stop active services
+    Esp3DCom::echo("WiFiConfig > wifi_services.end()");
     wifi_services.end();
     //setup events
     WiFi.onEvent(WiFiConfig::WiFiEvent);
@@ -397,20 +408,29 @@ void WiFiConfig::begin()
     prefs.begin(NAMESPACE, true);
     int8_t wifiMode = prefs.getChar(ESP_RADIO_MODE, DEFAULT_RADIO_MODE);
     prefs.end();
+
+    
+    Esp3DCom::echo("WiFiConfig > Set mod");
     if (wifiMode == ESP_WIFI_AP) {
+        Esp3DCom::echo("WiFiConfig > StartAP");
         StartAP();
         //start services
+        Esp3DCom::echo("WiFiConfig > wifi_services.begin");
         wifi_services.begin();
     } else if (wifiMode == ESP_WIFI_STA) {
+        Esp3DCom::echo("WiFiConfig > StartSTA");
         if(!StartSTA()) {
             Esp3DCom::echo("Cannot connect to AP");
             StartAP();
         }
         //start services
+        Esp3DCom::echo("WiFiConfig > wifi_services.begin");
         wifi_services.begin();
     } else {
+        Esp3DCom::echo("WiFiConfig > WIFI_OFF");
         WiFi.mode(WIFI_OFF);
     }
+    Esp3DCom::echo("WiFiConfig done");
 }
 
 /**
