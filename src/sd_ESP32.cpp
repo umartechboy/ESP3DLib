@@ -21,10 +21,10 @@
  */
 #include "esp3dlibconfig.h"
 #if defined(SDSUPPORT) && defined(ESP3D_WIFISUPPORT)
-#include MARLIN_PATH(sd / cardreader.h)
-#include MARLIN_PATH(sd / SdVolume.h)
-#include MARLIN_PATH(sd / SdFatStructs.h)
-#include MARLIN_PATH(sd / SdFile.h)
+#include MARLIN_PATH(sd/cardreader.h)
+#include MARLIN_PATH(sd/SdVolume.h)
+#include MARLIN_PATH(sd/SdFatStructs.h)
+#include MARLIN_PATH(sd/SdFile.h)
 #include "sd_ESP32.h"
 
 // Cannot move to static variable due to conflict with ESP32 SD library
@@ -232,40 +232,40 @@ String ESP_SD::get_path_part(String data, int index) {
 
 String ESP_SD::makeshortname(String longname, uint8_t index) {
 
-  return longname;
-  //   String s = longname;
-  //   String part_name;
-  //   String part_ext;
-  //   // Sanity check name is uppercase and no space
-  //   s.replace(" ", "");
-  //   s.toUpperCase();
-  //   int pos = s.lastIndexOf(".");
-  //   // do we have extension ?
-  //   if (pos != -1) {
-  //     part_name = s.substring(0, pos);
-  //     if (part_name.lastIndexOf(".") != -1) {
-  //       part_name.replace(".", "");
-  //       // trick for short name but force ~1 at the end
-  //       part_name += "       ";
-  //     }
-  //     part_ext = s.substring(pos + 1, pos + 4);
-  //   } else {
-  //     part_name = s;
-  //   }
-  //   // check is under 8 char
-  //   if (part_name.length() > 8) {
-  //     // if not cut and use index
-  //     // check file exists is not part of this function
-  //     part_name = part_name.substring(0, 6);
-  //     part_name += "~" + String(index);
-  //   }
-  //   // remove the possible " " for the trick
-  //   part_name.replace(" ", "");
-  //   // create full short name
-  //   if (part_ext.length() > 0) {
-  //     part_name += "." + part_ext;
-  //   }
-  //   return part_name;
+  //   return longname;
+  String s = longname;
+  String part_name;
+  String part_ext;
+  // Sanity check name is uppercase and no space
+  s.replace(" ", "");
+  s.toUpperCase();
+  int pos = s.lastIndexOf(".");
+  // do we have extension ?
+  if (pos != -1) {
+    part_name = s.substring(0, pos);
+    if (part_name.lastIndexOf(".") != -1) {
+      part_name.replace(".", "");
+      // trick for short name but force ~1 at the end
+      part_name += "       ";
+    }
+    part_ext = s.substring(pos + 1, pos + 4);
+  } else {
+    part_name = s;
+  }
+  // check is under 8 char
+  if (part_name.length() > 8) {
+    // if not cut and use index
+    // check file exists is not part of this function
+    part_name = part_name.substring(0, 6);
+    part_name += "~" + String(index);
+  }
+  // remove the possible " " for the trick
+  part_name.replace(" ", "");
+  // create full short name
+  if (part_ext.length() > 0) {
+    part_name += "." + part_ext;
+  }
+  return part_name;
 }
 
 String ESP_SD::makepath83(String longpath) {
@@ -284,7 +284,7 @@ String ESP_SD::makepath83(String longpath) {
 }
 
 uint64_t ESP_SD::card_total_space() {
-  return 1;
+  return 100000000000;
   // return (512.00) * (sd_volume.clusterCount()) *
   // (sd_volume.blocksPerCluster());
 }
