@@ -39,6 +39,7 @@
 
 #if defined(SDSUPPORT)
 #include "sd_ESP32.h"
+#include MARLIN_PATH(sd/cardreader.h)
 #endif
 #include <ESP32SSDP.h>
 #include <Preferences.h>
@@ -184,6 +185,8 @@ bool Web_Server::begin() {
 #if defined(SDSUPPORT)
   // Direct SD management
   _webserver->on("/upload", HTTP_ANY, handle_direct_SDFileList,
+                 SDFile_direct_upload);
+  _webserver->on("/upload_serial", HTTP_ANY, handle_direct_SDFileList,
                  SDFile_direct_upload);
 #endif
 
@@ -517,10 +520,8 @@ void Web_Server::handle_web_command() {
     scmd = get_Splited_Value(cmd, '\n', sindex);
     while (scmd != "") {
       scmd += "\n";
+      Serial.printf("[CMD] Pushing GCode: '%s' mounted=%d\n", scmd.c_str(), card.isMounted());
       Serial2Socket.push(scmd.c_str());
-      // String pushEchoStr = String("Pushing Com: ") + scmd;
-      // Esp3DCom::echo(pushEchoStr.c_str());
-      // GCodeQueue::enqueue_one_now(scmd.c_str());
       sindex++;
       scmd = get_Splited_Value(cmd, '\n', sindex);
     }
@@ -1288,6 +1289,7 @@ void Web_Server::WebUpdateUpload() {
 
 // direct SD files list//////////////////////////////////////////////////
 void Web_Server::handle_direct_SDFileList() {
+  Serial.printf("[FILELIST] handle_direct_SDFileList called. upload_status=%d mounted=%d\n", _upload_status, card.isMounted());
   sd_busy_lock = true;
   // this is only for admin an user
   if (is_authenticated() == LEVEL_GUEST) {
@@ -1490,6 +1492,7 @@ void Web_Server::SDFile_direct_upload() {
           upload_filename = "/" + upload.filename;
         }
         upload_filename = sdfile.makepath83(upload_filename);
+        Serial.printf("[UPLOAD] START file='%s' 83name='%s' mounted=%d\n", upload.filename.c_str(), upload_filename.c_str(), card.isMounted());
         if (sdfile.card_status(true) != 1) {
           _upload_status = UPLOAD_STATUS_FAILED;
           Esp3DCom::echo("Upload cancelled");
@@ -1549,6 +1552,7 @@ void Web_Server::SDFile_direct_upload() {
       } else if (upload.status == UPLOAD_FILE_END) {
         sdfile.close();
         uint32_t filesize = sdfile.size();
+        Serial.printf("[UPLOAD] END file='%s' size=%u mounted=%d\n", upload_filename.c_str(), filesize, card.isMounted());
         String sizeargname = upload.filename + "S";
         if (_webserver->hasArg(sizeargname.c_str())) {
           if (_webserver->arg(sizeargname.c_str()) != String(filesize)) {
@@ -1559,6 +1563,9 @@ void Web_Server::SDFile_direct_upload() {
         }
         if (_upload_status == UPLOAD_STATUS_ONGOING) {
           _upload_status = UPLOAD_STATUS_SUCCESSFUL;
+          Serial.printf("[UPLOAD] SUCCESS. Re-mounting SD. mounted_before=%d\n", card.isMounted());
+          card.mount();
+          Serial.printf("[UPLOAD] Re-mount done. mounted_after=%d\n", card.isMounted());
         } else {
           _upload_status = UPLOAD_STATUS_FAILED;
           Esp3DCom::echo("Upload failed");

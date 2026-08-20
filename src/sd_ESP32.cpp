@@ -231,39 +231,45 @@ String ESP_SD::get_path_part(String data, int index) {
 }
 
 String ESP_SD::makeshortname(String longname, uint8_t index) {
-
-  //   return longname;
   String s = longname;
+  s.toUpperCase();
+
+  // Strip characters invalid in DOS 8.3 names
+  String cleaned = "";
+  for (unsigned int i = 0; i < s.length(); i++) {
+    char c = s[i];
+    if (c == '.' || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')
+        || c == '-' || c == '_' || c == '!' || c == '#' || c == '$'
+        || c == '%' || c == '&' || c == '(' || c == ')' || c == '@'
+        || c == '^' || c == '`' || c == '{' || c == '}' || c == '~') {
+      cleaned += c;
+    }
+  }
+  s = cleaned;
+
   String part_name;
   String part_ext;
-  // Sanity check name is uppercase and no space
-  s.replace(" ", "");
-  s.toUpperCase();
   int pos = s.lastIndexOf(".");
-  // do we have extension ?
   if (pos != -1) {
     part_name = s.substring(0, pos);
-    if (part_name.lastIndexOf(".") != -1) {
-      part_name.replace(".", "");
-      // trick for short name but force ~1 at the end
-      part_name += "       ";
+    part_name.replace(".", "");
+    part_ext = s.substring(pos + 1);
+    if (part_ext.length() > 3) {
+      part_ext = part_ext.substring(0, 3);
     }
-    part_ext = s.substring(pos + 1, pos + 4);
   } else {
     part_name = s;
   }
-  // check is under 8 char
+
+  // Only add ~index if the base name exceeds 8 characters
   if (part_name.length() > 8) {
-    // if not cut and use index
-    // check file exists is not part of this function
-    part_name = part_name.substring(0, 6);
-    part_name += "~" + String(index);
+    String idxStr = "~" + String(index);
+    int maxBase = 8 - idxStr.length();
+    part_name = part_name.substring(0, maxBase) + idxStr;
   }
-  // remove the possible " " for the trick
-  part_name.replace(" ", "");
-  // create full short name
+
   if (part_ext.length() > 0) {
-    part_name += "." + part_ext;
+    return part_name + "." + part_ext;
   }
   return part_name;
 }
