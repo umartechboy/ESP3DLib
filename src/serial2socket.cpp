@@ -26,6 +26,9 @@
 #include "wificonfig.h"
 #include <WebSocketsServer.h>
 #include <WiFi.h>
+#if defined(SDSUPPORT)
+#include MARLIN_PATH(sd/cardreader.h)
+#endif
 Serial_2_Socket Serial2Socket;
 
 
@@ -117,33 +120,26 @@ size_t Serial_2_Socket::write(uint8_t c)
 
 size_t Serial_2_Socket::write(const uint8_t *buffer, size_t size)
 {
-    // String debug =  String("Serial2Socket::write(buffer, ") + String(size);
-    // echo(debug.c_str());
     if((buffer == NULL) ||(!_web_socket)) {
-        if(buffer == NULL) {
-            // echo("[SOCKET]No buffer");
-            log_i("[SOCKET]No buffer");
-        }
-        if(!_web_socket) {
-            // echo("[SOCKET]No Socket");
-            log_i("[SOCKET]No socket");
-        }
         return 0;
     }
 #if defined(ENABLE_SERIAL2SOCKET_OUT)
     if (_TXbufferSize==0) {
         _lastflush = millis();
     }
-    //send full line
     if (_TXbufferSize + size > TXBUFFERSIZE) {
+      #if defined(SDSUPPORT)
+        if (card.isPrinting()) {
+            _TXbufferSize = 0;
+            return size;
+        }
+      #endif
         flush();
     }
-    //need periodic check to force to flush in case of no end
     for (int i = 0; i < size; i++) {
         _TXbuffer[_TXbufferSize] = buffer[i];
         _TXbufferSize++;
     }
-    log_i("[SOCKET]buffer size %d",_TXbufferSize);
     handle_flush();
 #endif
     return size;
@@ -212,7 +208,13 @@ void Serial_2_Socket::handle_flush()
 {
     if (_TXbufferSize > 0) {
         if ((_TXbufferSize>=TXBUFFERSIZE) || ((millis()- _lastflush) > FLUSHTIMEOUT)) {
-            log_i("[SOCKET]need flush, buffer size %d",_TXbufferSize);
+          #if defined(SDSUPPORT)
+            if (card.isPrinting()) {
+                _TXbufferSize = 0;
+                _lastflush = millis();
+                return;
+            }
+          #endif
             flush();
         }
     }

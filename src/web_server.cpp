@@ -1604,15 +1604,17 @@ void Web_Server::handle() {
   }
   if (_socket_server && _setupdone) {
     Serial2Socket.handle_flush();
-    _socket_server->loop();
+    if (!card.isPrinting()) {
+      _socket_server->loop();
+    }
   }
   if ((millis() - timeout) > 10000) {
-    if (_socket_server) {
+    if (_socket_server && !card.isPrinting()) {
       String s = "PING:";
       s += String(_id_connection);
       _socket_server->broadcastTXT(s);
-      timeout = millis();
     }
+    timeout = millis();
   }
 }
 
